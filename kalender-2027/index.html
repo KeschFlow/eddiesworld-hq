@@ -13,7 +13,8 @@
 html{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 main{max-width:860px;margin:0 auto;padding:40px 20px 60px}
-.brand{font-weight:700;letter-spacing:.04em;font-size:14px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:700;letter-spacing:.04em;font-size:14px}
+.brand img{width:28px;height:28px;border:0;object-fit:contain;flex:none}
 .bar{width:64px;height:5px;background:var(--acc);margin:10px 0 28px}
 h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 6px}
 .year{font-size:clamp(34px,7vw,54px);font-weight:800;margin:0 0 18px}
@@ -38,7 +39,7 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}
 </head>
 <body>
 <main>
-  <a class="brand" href="/">EDDIE’S WORLD</a>
+  <a class="brand" href="/"><img src="/assets/eddie_tongue_button_800080.png" alt="" width="28" height="28">EDDIE’S WORLD</a>
   <div class="bar"></div>
   <h1>Mit Eddie durchs Jahr</h1>
   <p class="year">2027</p>
