@@ -1,0 +1,15 @@
+name = "eddie-ede"
+main = "worker.mjs"
+compatibility_date = "2026-12-05"
+workers_dev = true
+preview_urls = false
+
+[vars]
+EDE_ORIGIN = "https://eddiesworld.de"
+EDE_API_ORIGIN = "https://eddie-ede.keschflow.workers.dev"
+EDE_FIREBASE_API_KEY = "REPLACE_WITH_PUBLIC_FIREBASE_WEB_API_KEY"
+
+[[d1_databases]]
+binding = "EDE_DB"
+database_name = "eddie-ede"
+database_id = "REPLACE_WITH_NEW_EDE_DATABASE_ID"

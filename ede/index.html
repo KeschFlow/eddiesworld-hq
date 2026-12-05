@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Sag Eddie’s World, welche Bücher und Produkte wirklich interessant für dich sind.">
+  <link rel="canonical" href="https://eddiesworld.de/ede/">
+  <title>Produkte mitgestalten | Eddie’s World</title>
+  <link rel="stylesheet" href="/ede/ede.css">
+  <script src="/assets/ga4-consent.js" defer></script>
+  <script src="/ede/ede.js" defer></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="/">← Eddie’s World</a>
+    <header>
+      <img src="/assets/eddie_tongue_button_800080.png" width="72" height="72" alt="Eddie’s World">
+      <p class="eyebrow">EDDIE’S WORLD · PRODUKTE MITGESTALTEN</p>
+      <h1>Was wäre für dich wirklich nützlich?</h1>
+      <p class="intro">Fünf kurze Fragen helfen uns, Bücher und Produkte zu bauen, die Menschen wirklich haben wollen. Die Marktforschung ist anonym. Eine E-Mail für Early Access ist freiwillig und davon getrennt.</p>
+    </header>
+
+    <form id="ede-survey" class="card">
+      <h2>Deine Einschätzung</h2>
+
+      <fieldset>
+        <legend>1. Welche Produkte interessieren dich?</legend>
+        <label><input type="radio" name="productInterest" value="books" required> Bücher und Erlebnisbücher</label>
+        <label><input type="radio" name="productInterest" value="calendar"> Kalender und Druckprodukte</label>
+        <label><input type="radio" name="productInterest" value="digital"> Digitale Produkte</label>
+        <label><input type="radio" name="productInterest" value="merch"> Eddie’s World Merch</label>
+        <label><input type="radio" name="productInterest" value="other"> Etwas anderes</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Was würdest du für ein passendes Produkt bezahlen?</legend>
+        <label><input type="radio" name="willingnessToPay" value="0" required> Nichts – ich würde es kostenlos erwarten</label>
+        <label><input type="radio" name="willingnessToPay" value="1-5"> 1 bis 5 €</label>
+        <label><input type="radio" name="willingnessToPay" value="6-10"> 6 bis 10 €</label>
+        <label><input type="radio" name="willingnessToPay" value="11-20"> 11 bis 20 €</label>
+        <label><input type="radio" name="willingnessToPay" value="over-20"> Mehr als 20 €</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Was könnte dich vom Kauf abhalten? <span>(Mehrfachauswahl)</span></legend>
+        <label><input type="checkbox" name="concerns" value="price"> Der Preis</label>
+        <label><input type="checkbox" name="concerns" value="usefulness"> Unklarer Nutzen</label>
+        <label><input type="checkbox" name="concerns" value="quality"> Zweifel an der Qualität</label>
+        <label><input type="checkbox" name="concerns" value="privacy"> Datenschutz oder Aufwand</label>
+        <label><input type="checkbox" name="concerns" value="delivery"> Lieferung oder Verfügbarkeit</label>
+        <label><input type="checkbox" name="concerns" value="other"> Ein anderer Grund</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. Welche Eigenschaften wären dir wichtig? <span>(Mehrfachauswahl)</span></legend>
+        <label><input type="checkbox" name="features" value="personalized"> Persönlich anpassbar</label>
+        <label><input type="checkbox" name="features" value="simple"> Einfach und direkt nutzbar</label>
+        <label><input type="checkbox" name="features" value="durable"> Langlebig oder wiederverwendbar</label>
+        <label><input type="checkbox" name="features" value="local"> Regional oder nachhaltig hergestellt</label>
+        <label><input type="checkbox" name="features" value="accessible"> Gut lesbar und leicht zugänglich</label>
+        <label><input type="checkbox" name="features" value="other"> Eine andere Eigenschaft</label>
+      </fieldset>
+
+      <label class="text-label" for="product-wish">5. Was wünschst du dir konkret? <span>(optional, höchstens 300 Zeichen; bitte keine Namen oder Kontaktdaten)</span></label>
+      <textarea id="product-wish" name="productWish" maxlength="300" rows="4"></textarea>
+      <div class="counter"><span id="wish-count">0</span>/300</div>
+
+      <div class="honeypot" aria-hidden="true">
+        <label for="survey-website">Website</label>
+        <input id="survey-website" name="honeypot" tabindex="-1" autocomplete="off">
+      </div>
+
+      <p class="privacy-note">Keine Anmeldung, kein Name und keine E-Mail-Adresse in der Befragung. <a href="/datenschutz/">So werden Antworten verarbeitet.</a></p>
+      <button class="primary" type="submit">Antworten anonym absenden</button>
+      <p id="survey-status" class="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <section class="card waitlist" aria-labelledby="waitlist-title">
+      <h2 id="waitlist-title">Early Access – freiwillig</h2>
+      <p>Wenn du vor dem Start neuer Produkte Bescheid bekommen möchtest, kannst du dich separat eintragen. Du erhältst einen Bestätigungslink per E-Mail. Erst nach dem Klick ist die Anmeldung abgeschlossen.</p>
+      <form id="ede-waitlist">
+        <label class="text-label" for="waitlist-email">E-Mail-Adresse</label>
+        <input id="waitlist-email" type="email" autocomplete="email" maxlength="254" required>
+        <label class="consent"><input id="waitlist-consent" type="checkbox" required> Ich möchte per E-Mail über neue Eddie’s-World-Produkte und den Early-Access-Start informiert werden. Ich kann mich jederzeit abmelden. <a href="/datenschutz/">Datenschutz</a>.</label>
+        <div class="honeypot" aria-hidden="true">
+          <label for="waitlist-company">Unternehmen</label>
+          <input id="waitlist-company" tabindex="-1" autocomplete="off">
+        </div>
+        <button id="waitlist-submit" class="secondary" type="submit">Bestätigungslink anfordern</button>
+      </form>
+      <button id="waitlist-unsubscribe" class="link-button" type="button" hidden>Meine Anmeldung löschen</button>
+      <p id="waitlist-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer><a href="/">Startseite</a> · <a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a></footer>
+  </main>
+</body>
+</html>
