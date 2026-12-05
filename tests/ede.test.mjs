@@ -1,5 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createEdeHandler} from '../ede/worker.mjs';
 
 const timestamp = 1_800_000_000;
@@ -10,6 +11,13 @@ const answers = {
   features:['simple','accessible'],
   productWish:'Ein Buch, das sich gut verschenken lässt.'
 };
+
+test('prelaunch page is noindex and not linked from the main menu', () => {
+  const page = readFileSync(new URL('../ede/index.html', import.meta.url), 'utf8');
+  const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(page, /<meta\s+name="robots"\s+content="noindex"\s*\/?\s*>/i);
+  assert.doesNotMatch(home, /href=["']\/ede\//i);
+});
 
 function fakeD1() {
   const surveys = new Map();
