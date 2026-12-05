@@ -1,4 +1,6 @@
 // Mount in an existing Worker at /api/delivery; requires a PRIVATE R2 binding.
+import {createEdeHandler} from '../ede/worker.mjs';
+
 const BASE = '/api/delivery';
 const TTL = 300; // Reusable for five minutes, with Stripe revalidation on every download.
 const headers = {'Cache-Control':'no-store', 'Referrer-Policy':'no-referrer', 'X-Content-Type-Options':'nosniff'};
@@ -96,4 +98,11 @@ export function createHandler({fetcher=fetch, now=()=>Math.floor(Date.now()/1000
     } catch { return reply(403,'Download nicht freigegeben. Zahlung und Konfiguration prüfen.'); }
   };
 }
-export default {fetch:createHandler()};
+const deliveryHandler = createHandler();
+const edeHandler = createEdeHandler();
+
+export default {fetch(request, env) {
+  const {pathname} = new URL(request.url);
+  if (pathname.startsWith('/api/ede/')) return edeHandler(request, env);
+  return deliveryHandler(request, env);
+}};
