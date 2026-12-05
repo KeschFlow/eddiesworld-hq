@@ -66,10 +66,12 @@ async function hmac(secret, value) {
 }
 
 function requireDatabase(env) {
-  assert(env.EDE_DB && typeof env.EDE_DB.prepare === 'function');
-  assert(typeof env.EDE_ORIGIN === 'string' && /^https:\/\//.test(env.EDE_ORIGIN));
-  assert(typeof env.EDE_HASH_SECRET === 'string' && env.EDE_HASH_SECRET.length >= 32);
-  assert(typeof env.EDE_FIREBASE_API_KEY === 'string' && env.EDE_FIREBASE_API_KEY.length > 10);
+  if (!env.EDE_DB || typeof env.EDE_DB.prepare !== 'function' ||
+      typeof env.EDE_ORIGIN !== 'string' || !env.EDE_ORIGIN.startsWith('https://') ||
+      typeof env.EDE_HASH_SECRET !== 'string' || env.EDE_HASH_SECRET.length < 32 ||
+      typeof env.EDE_FIREBASE_API_KEY !== 'string' || env.EDE_FIREBASE_API_KEY.length <= 10) {
+    throw new Error('EDE configuration missing');
+  }
 }
 
 async function readJson(request) {
@@ -82,8 +84,8 @@ async function readJson(request) {
   return body;
 }
 
-async function enforceSameOrigin(request, url, env) {
-  if (request.headers.get('Origin') !== env.EDE_ORIGIN || url.origin !== env.EDE_ORIGIN) throw new Error('origin denied');
+async function enforceOrigin(request, url, env) {
+  if (request.headers.get('Origin') !== env.EDE_ORIGIN || url.origin !== (env.EDE_API_ORIGIN ?? env.EDE_ORIGIN)) throw new Error('origin denied');
   assert(!url.search && !url.hash);
 }
 
@@ -206,7 +208,7 @@ export function createEdeHandler({fetcher=fetch, now=()=>Math.floor(Date.now()/1
     if (request.method !== 'POST') return new Response(null, {status:405, headers:{...responseHeaders, Allow:'POST'}});
     try {
       requireDatabase(env);
-      await enforceSameOrigin(request, url, env);
+      await enforceOrigin(request, url, env);
       const body = await readJson(request);
       const timestamp = now();
       await env.EDE_DB.prepare('DELETE FROM ede_waitlist WHERE status = \'pending\' AND expires_at <= ?').bind(timestamp).run();
@@ -234,3 +236,52 @@ export function createEdeHandler({fetcher=fetch, now=()=>Math.floor(Date.now()/1
     }
   };
 }
+
+const PUBLIC_PATHS = new Set([
+  '/api/ede/surveys',
+  '/api/ede/waitlist/begin',
+  '/api/ede/waitlist/unsubscribe-link',
+  '/api/ede/waitlist/confirm',
+  '/api/ede/waitlist/unsubscribe',
+]);
+
+export function createStandaloneEdeWorker(handler = createEdeHandler()) {
+  return {
+    async fetch(request, env) {
+      const url = new URL(request.url);
+      if (!PUBLIC_PATHS.has(url.pathname) || url.search) return fail(404, 'Nicht gefunden.');
+      if (env.EDE_ORIGIN !== 'https://eddiesworld.de' ||
+          env.EDE_API_ORIGIN !== 'https://eddie-ede.keschflow.workers.dev') {
+        return fail(503, 'Der Dienst ist gerade nicht verfügbar.');
+      }
+      if (request.headers.get('Origin') !== env.EDE_ORIGIN || url.origin !== env.EDE_API_ORIGIN) {
+        return fail(403, 'Nicht freigegeben.');
+      }
+      const headers = {
+        'Access-Control-Allow-Origin': env.EDE_ORIGIN,
+        'Cache-Control': 'no-store',
+        Vary: 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
+      };
+      if (request.method === 'OPTIONS') {
+        const method = request.headers.get('Access-Control-Request-Method');
+        const requested = (request.headers.get('Access-Control-Request-Headers') || '')
+          .toLowerCase().split(',').map(value => value.trim()).filter(Boolean);
+        if (method !== 'POST' || requested.some(value => value !== 'content-type')) {
+          return new Response(null, {status: 403, headers});
+        }
+        headers['Access-Control-Allow-Methods'] = 'POST';
+        headers['Access-Control-Allow-Headers'] = 'Content-Type';
+        return new Response(null, {status: 204, headers});
+      }
+      if (request.method !== 'POST') {
+        return new Response(null, {status: 405, headers: {...headers, Allow: 'POST, OPTIONS'}});
+      }
+      const response = await handler(request, env);
+      const result = new Response(response.body, response);
+      for (const [key, value] of Object.entries(headers)) result.headers.set(key, value);
+      return result;
+    },
+  };
+}
+
+export default createStandaloneEdeWorker();

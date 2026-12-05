@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var api = "/api/ede";
+  var api = "https://eddie-ede.keschflow.workers.dev/api/ede";
   var consentVersion = "ede-waitlist-2026-12-05-v1";
   var firebaseApiKey = "AIzaSyC0olKESyTP0rXUlnjGstLlGN50I1m_O2A";
   var params = new URLSearchParams(window.location.search);
@@ -19,7 +19,7 @@
     var response = await fetch(api + path, {
       method: "POST",
       headers: {"Content-Type":"application/json"},
-      credentials: "same-origin",
+      credentials: "omit",
       cache: "no-store",
       body: JSON.stringify(body)
     });

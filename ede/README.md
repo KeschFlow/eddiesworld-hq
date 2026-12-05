@@ -1,6 +1,6 @@
 # Eddie’s Demand Engine (EDE v1)
 
-EDE adds a mobile-friendly, anonymous five-question product survey and a separate, optional early-access signup to the public site. It uses the existing static site, the existing `/api` Worker, the existing Firebase project for email-link confirmation, and a D1 binding for storage. It does not expose a survey read or admin endpoint.
+EDE adds a mobile-friendly, anonymous five-question product survey and a separate, optional early-access signup to the public site. It uses the existing static site, a dedicated `workers.dev` Worker, the existing Firebase project for email-link confirmation, and a D1 binding for storage. It does not expose a survey read or admin endpoint.
 
 ## Data separation
 
@@ -14,24 +14,22 @@ EDE adds a mobile-friendly, anonymous five-question product survey and a separat
 
 - GitHub Pages serves the static site at `eddiesworld.de`.
 - `firebase-config.js` identifies the existing `mg-challenge` Firebase project. The EDE flow uses its Authentication email-link REST endpoints; it does not write to Firestore or change Firebase rules.
-- `delivery/worker.mjs` already serves the existing delivery module. It now dispatches `/api/ede/*` to an independent EDE module and leaves other requests on the existing delivery handler.
+- The EDE API is isolated at `https://eddie-ede.keschflow.workers.dev/api/ede`. Do not change any existing delivery Worker, zone, or DNS record.
 - `assets/ga4-consent.js` continues to gate optional GA4. EDE does not change the Measurement ID or consent behavior.
 - `datenschutz/index.html` describes the new survey, list, temporary abuse-prevention hash, retention, and optional analytics events.
 
 ## Deliberate rollout gate
 
-The repository does not contain a Wrangler file or a confirmed Cloudflare D1 binding. No database or Worker route was created or changed by this PR. Before any deployment, verify the Cloudflare account's current plan and limits, then configure the existing Worker with:
+No database, Worker, Firebase setting or live deployment has been changed. Verify the Cloudflare account's free plan and capacity, and confirm the worker and database names are not in use by another application.
 
-1. A D1 database on the existing account and an `EDE_DB` binding. Apply `schema.sql` once. Do not select or upgrade to a paid plan for this change.
-2. `EDE_ORIGIN=https://eddiesworld.de`.
-3. `EDE_FIREBASE_API_KEY` set to the existing public Web API key from `firebase-config.js`.
-4. `EDE_HASH_SECRET` as a secret with at least 32 random bytes; do not commit it. Keep it stable while EDE data exists, because it keys both abuse-prevention hashes and waitlist deduplication.
-5. An existing Worker route for `eddiesworld.de/api/ede/*` to the same Worker that already serves `/api/delivery/*`.
-6. Firebase Authentication Email/Password and Email Link sign-in enabled, with `eddiesworld.de` authorized. Check the project's actual email quota and billing plan before enabling the flow; do not upgrade billing to bypass a quota.
+1. In the existing account, create a dedicated `eddie-ede` D1 database and apply `schema.sql` once. Never use `kf001-owner-state`.
+2. Deploy only `ede/worker.mjs` as the separate `eddie-ede` Worker on the existing `keschflow.workers.dev` subdomain. Copy `wrangler.example.toml` to a local deployment config, fill the new database ID and public Firebase web API key, then bind `EDE_DB`. Do not configure any DNS or custom routes.
+3. Set `EDE_HASH_SECRET` as a Worker secret using at least 32 cryptographically random bytes. Do not commit it, and keep it stable after rollout.
+4. Verify Firebase Email Link sign-in is enabled and authorize `eddiesworld.de` as the return domain. Do not authorize the API host as a return domain. Do not change any billing plan.
+5. Verify the new API before publishing the site: a JSON POST preflight from `https://eddiesworld.de` must be allowed, other origins and non-EDE paths refused. Confirm the live database is the dedicated binding. Then publish the static page and check survey storage and one real pending-to-confirmed email flow. Keep the page unlinked and noindex pending this live check.
+6. If the account, quota or low-risk deploy cannot be verified, do not deploy or merge. Roll back by unpublishing the EDE page or rolling back only the EDE Worker; never redeploy the existing delivery Worker.
 
-Firebase currently documents a Spark-plan limit of five email-link sign-in emails per day. This implementation also caps requests per IP, but does not raise Firebase's project-wide limit. Confirm the project's plan before rollout and keep the signup disabled if that limit is too low; do not attach billing to increase it.
-
-If the existing Cloudflare account has no remaining free D1 database slot or its plan/limits would create a charge, stop before creating or binding anything. The current Worker endpoint returns a service-unavailable response until its required binding and settings are configured. The site code does not make a live deployment safe by itself.
+The browser sends no cookies to the API. CORS is not authentication; server validation, rate limits and Firebase token checks still apply.
 
 ## Validation
 
@@ -41,4 +39,4 @@ Run the repository unit suite with:
 node --test tests/*.test.cjs tests/*.test.mjs
 ```
 
-The EDE tests mock Firebase and D1. They verify request validation, same-origin checks, data separation, idempotency, rate limits, email verification, and unsubscription. They do not replace a real Firebase email-link check or a deployed Worker/D1 integration check.
+The EDE tests mock Firebase and D1. They verify request validation, same-origin checks, data separation, idempotency, rate limits, email verification, and unsubscription. Standalone Worker tests cover strict CORS, known paths, credential-free access, and error responses. They do not replace a real Firebase email-link check or a deployed Worker/D1 integration check.
