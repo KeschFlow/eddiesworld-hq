@@ -113,6 +113,7 @@ function fixture() {
     EDE_FIREBASE_API_KEY:'AIzaSyLocalTestKeyOnly123456'
   };
   const fetcher = async (url, init={}) => {
+    assert.equal(init.redirect, 'manual');
     requests.push({url:String(url),init});
     if (String(url).includes('sendOobCode')) return Response.json({email:'ada@example.com'});
     if (String(url).includes('accounts:lookup')) return Response.json({users:[{email:'Ada@example.com',emailVerified,localId:'firebase-uid'}]});

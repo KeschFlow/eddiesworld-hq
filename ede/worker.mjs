@@ -106,7 +106,7 @@ async function firebaseUser(idToken, env, fetcher) {
   assert(typeof idToken === 'string' && idToken.length <= 4096);
   const response = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(env.EDE_FIREBASE_API_KEY)}`, {
     method:'POST', headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({idToken}), signal:AbortSignal.timeout(10000), redirect:'error'
+    body:JSON.stringify({idToken}), signal:AbortSignal.timeout(10000), redirect:'manual'
   });
   if (!response.ok) throw new Error('Firebase token verification failed');
   const data = await response.json();
@@ -132,7 +132,7 @@ async function sendSignInLink(email, pendingId, env, fetcher, action = 'confirm'
   const response = await fetcher(`https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=${encodeURIComponent(env.EDE_FIREBASE_API_KEY)}`, {
     method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({requestType:'EMAIL_SIGNIN', email, continueUrl:createContinueUrl(env.EDE_ORIGIN, pendingId, action), canHandleCodeInApp:true}),
-    signal:AbortSignal.timeout(10000), redirect:'error'
+    signal:AbortSignal.timeout(10000), redirect:'manual'
   });
   if (!response.ok) throw new Error('Firebase email-link delivery failed');
 }
